@@ -42,7 +42,7 @@ layers only do I/O.
   (web rings and WASM ABI) and the generated TypeScript layout table. Add commands there, never
   by hand-writing opcodes in TypeScript. Positions are frames at the engine sample rate.
 - **User manual.** A change users can see (a feature, a control, a shortcut, a message) updates
-  `docs/manual/en/` in the same change. If it changes what a screenshot shows, update the scene in
+  the manual in every language (`docs/manual/en/` and `docs/manual/pt-br/`) in the same change. If it changes what a screenshot shows, update the scene in
   `apps/web/manual/screenshots.spec.ts` if needed and run `pnpm manual:screenshots`. The manual is
   published with the web edition at `<site>/manual/` (VitePress, `docs/manual/.vitepress`); links
   between pages must resolve (the build fails on dead links), and it loads nothing from other origins.

@@ -13,6 +13,7 @@ export default tseslint.config(
       "packages/schema/src/generated/",
       "**/playwright-report/",
       "**/test-results/",
+      "docs/manual/.vitepress/cache/",
     ],
   },
   js.configs.recommended,

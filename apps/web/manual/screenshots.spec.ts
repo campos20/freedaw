@@ -13,10 +13,17 @@ const SECONDS = 12;
 const CLIP_X = 40;
 const CLIP_W = (SECONDS * 48_000) / 1200;
 
+/** The scene's own names (project, imported files), in the screenshot's language. */
+const NAMES: Record<string, { song: string; vocal: string; bass: string; drums: string }> = {
+  en: { song: "My Song", vocal: "Vocal", bass: "Bass", drums: "Drums" },
+  "pt-BR": { song: "Minha música", vocal: "Voz", bass: "Baixo", drums: "Bateria" },
+};
+
 test("manual screenshots", async ({ page }, info) => {
   const locale = info.project.name;
   const out = fileURLToPath(new URL(`../../../docs/manual/images/${locale}/`, import.meta.url));
   mkdirSync(out, { recursive: true });
+  const names = NAMES[locale] ?? NAMES.en!;
   /** UI text in the screenshot's language (buttons are found by their visible names). */
   const t = (key: string) =>
     lookup(LOCALES.find((l) => l.code === locale)?.messages, key) ?? lookup(en, key)!;
@@ -34,12 +41,12 @@ test("manual screenshots", async ({ page }, info) => {
 
   // Name the project and import three stems.
   await page.locator(".project-button").click();
-  await page.getByLabel(t("project.nameLabel")).fill("My Song");
+  await page.getByLabel(t("project.nameLabel")).fill(names.song);
   await page.getByLabel(t("project.nameLabel")).press("Enter");
   await page.getByTestId("import").setInputFiles([
-    { name: "Vocal.wav", mimeType: "audio/wav", buffer: wav(vocal()) },
-    { name: "Bass.wav", mimeType: "audio/wav", buffer: wav(bass()) },
-    { name: "Drums.wav", mimeType: "audio/wav", buffer: wav(drums()) },
+    { name: `${names.vocal}.wav`, mimeType: "audio/wav", buffer: wav(vocal()) },
+    { name: `${names.bass}.wav`, mimeType: "audio/wav", buffer: wav(bass()) },
+    { name: `${names.drums}.wav`, mimeType: "audio/wav", buffer: wav(drums()) },
   ]);
   await expect(page.locator("[data-testid^=track-header-]")).toHaveCount(3);
   await expect(page.getByTestId("busy")).toHaveCount(0);
@@ -139,13 +146,13 @@ test("manual screenshots", async ({ page }, info) => {
   const mixer = page.getByTestId("mixer");
   await mixer.getByRole("button", { name: t("mixer.addBus") }).click();
   const bus = t("names.bus").replace("{n}", "1");
-  await mixer.getByLabel(t("mixer.addSendOn").replace("{track}", "Vocal")).selectOption({ label: bus });
-  await mixer.getByLabel(t("mixer.addEffectOn").replace("{track}", "Vocal")).selectOption("compressor");
+  await mixer.getByLabel(t("mixer.addSendOn").replace("{track}", names.vocal)).selectOption({ label: bus });
+  await mixer.getByLabel(t("mixer.addEffectOn").replace("{track}", names.vocal)).selectOption("compressor");
   const editor = page.locator(".device-editor");
   await expect(editor).toBeVisible();
   await shot("compressor.png", editor, 4);
   await editor.getByRole("button", { name: t("device.close") }).click();
-  await mixer.getByLabel(t("mixer.addEffectOn").replace("{track}", "Vocal")).selectOption("eq");
+  await mixer.getByLabel(t("mixer.addEffectOn").replace("{track}", names.vocal)).selectOption("eq");
   await expect(page.getByTestId("eq-curve")).toBeVisible();
   // Shape the curve: drag band 3 up and band 6 down.
   await dragEqBand(page, 2, -40);
