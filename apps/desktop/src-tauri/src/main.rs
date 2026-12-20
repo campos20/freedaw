@@ -1,6 +1,7 @@
 // Prevents an extra console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ai;
 mod storage;
 mod tune;
 
@@ -357,7 +358,8 @@ fn main() {
             storage::project_import,
             tune::tune_open,
             tune::tune_plan,
-            tune::tune_close
+            tune::tune_close,
+            ai::ai_run
         ])
         .setup(|app| {
             if let Err(e) = storage::adopt_legacy_projects(app.handle()) {

@@ -16,7 +16,7 @@ mod reverb;
 mod saturation;
 mod utility;
 
-pub use dsp::{Biquad, FilterType};
+pub use dsp::{Biquad, Coefs, FilterType};
 
 /// Most parameters any device has (the EQ's 8 bands × 5 + output).
 pub const MAX_PARAMS: usize = 48;

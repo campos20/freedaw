@@ -92,6 +92,8 @@ crates/engine-native   cpal input/output, device settings, take recorder, soak t
 crates/media           decoding (symphonia), resampling (rubato), waveform peaks; no engine dependency
 crates/worker-wasm     raw C-ABI WASM for the web worker: decoding, project loading, archives
 crates/plugin-host     VST3/CLAP scanning and hosting (desktop)
+crates/render          offline project render: a project and its decoded sources → audio
+crates/ai              AI assistant: analysis (loudness, true peak, spectrum), templates, suggestions
 apps/web               Vite app using WebPlatform (COOP/COEP headers, or public/coi-sw.js on GitHub Pages)
 apps/desktop           Tauri v2 app using TauriPlatform; Rust backend in src-tauri/
 packages/platform      AudioPlatform interface + WebPlatform + TauriPlatform
@@ -174,4 +176,29 @@ packages/schema        generated TS types
 - [ ] **M6** MIDI: piano roll, synth/sampler, MIDI I/O, export Tune notes as MIDI.
 - [ ] **M7** Desktop plugin hosting (VST3 + CLAP), out-of-process scanner.
 - [ ] **M8** Export, polish, signed installers, web deployment.
-- [ ] **M9** Optional AI backend (stem separation, robust pitch tracking), feature-flagged.
+- [ ] **M9** AI assistant: templates for mastering, mixing, effects, Tune and editing workflows;
+      local models on desktop. Done before M6–M8.
+  - Accept: a master template lands the 12-track session within ±1 LU of its loudness target
+    with true peak at or under its ceiling; every suggestion applies as one undo step and
+    survives save and reload; every suggested value is inside its parameter range; Tune
+    templates land within 5 cents of their correction target; workflow operations match their
+    golden results (strip silence within 5 ms, gain staging within 0.5 dB); models download,
+    list and delete on desktop; on the web, model features show the "install the desktop
+    edition" warning; a Playwright test applies a template and runs a workflow on the web,
+    undoes and reloads.
+  - Decisions: the AI never renders audio itself: it proposes changes made of built-in
+    devices, mixer values, clip edits and Tune note edits (a `Suggestion`), previewed and
+    accepted as one undoable change, so the protocol and project schema don't change;
+    analysis, templates, the rule engine and workflows live in `crates/ai` and run in both
+    editions (native, and `worker-wasm` on the web); templates are versioned data files
+    (built-ins embedded in `crates/ai/templates`, user templates in the app data folder or
+    OPFS), named by genre and era only, with hand-written values, never measured from
+    commercial recordings; analysis of the mix uses an offline render of the project
+    (`crates/render`, one Rust implementation of what `EngineSync` sends, reused by M8's
+    export); Hugging Face models are desktop only (`ort` for audio models, an optional local
+    LLM through llama.cpp that may only output validated suggestions), permissively licensed
+    (MIT, Apache, BSD), pinned to a commit and checked by sha256, cached in `<app data>/models`
+    (not the shared Hugging Face cache) and listed in Settings, where the user can delete them;
+    nothing downloads without the user asking; track roles are inferred when a template or
+    workflow runs and are not saved (no schema change); Tune retune speed, added vibrato and
+    recording workflows from user actions come after M9 (template fields are reserved).

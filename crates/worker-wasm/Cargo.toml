@@ -1,6 +1,6 @@
 [package]
 name = "worker-wasm"
-description = "WASM module for the web edition's worker: decoding (media), project loading and .freedaw archives (project). Raw C ABI."
+description = "WASM module for the web edition's worker: decoding (media), project loading and .freedaw archives (project), Tune sessions and AI assistant jobs. Raw C ABI."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,6 +12,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+ai = { path = "../ai" }
 engine-core = { path = "../engine-core" }
 media = { path = "../media" }
 project = { path = "../project" }

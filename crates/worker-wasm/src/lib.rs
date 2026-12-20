@@ -1,5 +1,6 @@
 //! WASM module for the web edition's worker: audio decoding (`media`), project loading with
-//! migrations and `.freedaw` archives (`project`).
+//! migrations and `.freedaw` archives (`project`), Tune sessions (`tune`) and AI assistant
+//! jobs (`ai`: offline project render, analysis, suggestions).
 //!
 //! Raw C ABI with no imports (like `engine-wasm`). Inputs are copied into memory from
 //! [`worker_alloc`] and their ownership passes to the called function. Decoding returns an
@@ -479,6 +480,131 @@ pub unsafe extern "C" fn tune_close(session: *mut TuneHandle) {
     }
 }
 
+/// An AI assistant request in progress (see `ai::Job`): created from the project and the
+/// request, fed the sources it asks for, then run.
+pub struct AiJobHandle {
+    job: Option<ai::Job>,
+    /// Source files by id, for the decoder's extension hint.
+    files: std::collections::HashMap<u32, String>,
+    sample_rate: u32,
+}
+
+fn missing_json(job: &ai::Job) -> Result<Vec<u8>, String> {
+    serde_json::to_vec(&job.missing_sources()).map_err(|e| e.to_string())
+}
+
+/// Starts an assistant job from the current project JSON and an `AiRequest` JSON. Returns
+/// the sources to provide (JSON array of project sources) and writes the job to `out`
+/// (null on failure).
+///
+/// # Safety
+/// The JSON inputs must come from [`worker_alloc`] (ownership taken); `out` must be writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ai_job_new(
+    project: *mut u8,
+    project_len: usize,
+    request: *mut u8,
+    request_len: usize,
+    out: *mut *mut AiJobHandle,
+) -> *mut BytesResult {
+    // SAFETY: forwarded.
+    let (project, request) = unsafe {
+        (
+            take_input(project, project_len),
+            take_input(request, request_len),
+        )
+    };
+    // SAFETY: caller guarantees `out` is writable.
+    unsafe { *out = core::ptr::null_mut() };
+    let result = (|| -> Result<(AiJobHandle, Vec<u8>), String> {
+        let project = core::str::from_utf8(&project).map_err(|e| e.to_string())?;
+        let project = project::load(project).map_err(|e| e.to_string())?;
+        let request: ai::JobRequest =
+            serde_json::from_slice(&request).map_err(|e| e.to_string())?;
+        let files = project
+            .sources
+            .iter()
+            .map(|s| (s.id, s.file.clone()))
+            .collect();
+        let sample_rate = project.sample_rate;
+        let job = ai::Job::new(project, request)?;
+        let missing = missing_json(&job)?;
+        Ok((
+            AiJobHandle {
+                job: Some(job),
+                files,
+                sample_rate,
+            },
+            missing,
+        ))
+    })();
+    match result {
+        Ok((handle, missing)) => {
+            // SAFETY: as above.
+            unsafe { *out = Box::into_raw(Box::new(handle)) };
+            bytes_result(Ok(missing))
+        }
+        Err(e) => bytes_result(Err(e)),
+    }
+}
+
+/// Decodes source `id` from its file bytes (taking ownership) at the project rate and hands
+/// it to the job. Returns the sources still missing (JSON array).
+///
+/// # Safety
+/// `job` must be live; `data`/`len` must come from [`worker_alloc`] (ownership taken).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ai_job_add_source(
+    job: *mut AiJobHandle,
+    id: u32,
+    data: *mut u8,
+    len: usize,
+) -> *mut BytesResult {
+    // SAFETY: forwarded.
+    let bytes = unsafe { take_input(data, len) };
+    // SAFETY: caller guarantees `job` is null or live.
+    let Some(h) = (unsafe { job.as_mut() }) else {
+        return bytes_result(Err("no job".into()));
+    };
+    let result = (|| -> Result<Vec<u8>, String> {
+        let job = h.job.as_mut().ok_or("the job has already run")?;
+        let ext = h.files.get(&id).and_then(|f| media::extension_hint(f));
+        let imported = import(bytes, ext.as_deref(), h.sample_rate).map_err(|e| e.to_string())?;
+        job.add_source(id, imported.channels)?;
+        missing_json(job)
+    })();
+    bytes_result(result)
+}
+
+/// Runs the job and returns its `AiResult` JSON. A job runs once.
+///
+/// # Safety
+/// `job` must be null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ai_job_run(job: *mut AiJobHandle) -> *mut BytesResult {
+    // SAFETY: caller guarantees `job` is null or live.
+    let Some(h) = (unsafe { job.as_mut() }) else {
+        return bytes_result(Err("no job".into()));
+    };
+    let result = h
+        .job
+        .take()
+        .ok_or_else(|| "the job has already run".to_string())
+        .and_then(ai::Job::run)
+        .and_then(|r| serde_json::to_vec(&r).map_err(|e| e.to_string()));
+    bytes_result(result)
+}
+
+/// # Safety
+/// `job` must come from [`ai_job_new`] and not be used afterwards.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ai_job_free(job: *mut AiJobHandle) {
+    if !job.is_null() {
+        // SAFETY: caller guarantees ownership.
+        drop(unsafe { Box::from_raw(job) });
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -665,5 +791,98 @@ mod tests {
             media_result_free(h);
             worker_free(worker_alloc(10), 10);
         }
+    }
+
+    fn owned(bytes: &[u8]) -> (*mut u8, usize) {
+        let ptr = worker_alloc(bytes.len());
+        unsafe { core::slice::from_raw_parts_mut(ptr, bytes.len()).copy_from_slice(bytes) };
+        (ptr, bytes.len())
+    }
+
+    unsafe fn take(h: *mut BytesResult) -> Result<serde_json::Value, String> {
+        unsafe {
+            let bytes =
+                core::slice::from_raw_parts(bytes_result_ptr(h), bytes_result_len(h)).to_vec();
+            let ok = bytes_result_ok(h) == 1;
+            bytes_result_free(h);
+            if ok {
+                Ok(serde_json::from_slice(&bytes).unwrap())
+            } else {
+                Err(String::from_utf8(bytes).unwrap())
+            }
+        }
+    }
+
+    /// A project with one track playing the fixture tone (0.5 s once at 48 kHz).
+    fn tone_project() -> String {
+        let json = serde_json::json!({
+            "schemaVersion": project::SCHEMA_VERSION,
+            "id": "p", "name": "Tone", "sampleRate": 48000, "tempo": 120.0,
+            "timeSignature": { "numerator": 4, "denominator": 4 },
+            "masterGain": 1.0, "metronome": false,
+            "loop": { "enabled": false, "start": 0, "end": 0 },
+            "tracks": [{
+                "id": 2, "name": "Tone", "color": "#ff9f0a", "gain": 1.0, "pan": 0.0,
+                "mute": false, "solo": false, "inputChannel": 0, "inputStereo": false,
+                "kind": "audio", "output": null, "sends": [], "inserts": [], "automation": [],
+                "clips": [{ "id": 3, "sourceId": 1, "name": "tone", "start": 0, "offset": 0,
+                    "length": 24000, "gain": 1.0, "fadeIn": 0, "fadeOut": 0, "tune": null }]
+            }],
+            "masterInserts": [],
+            "sources": [{ "id": 1, "name": "tone.wav", "file": "audio/1-tone.wav",
+                "frames": 24000, "channels": 1, "originalSampleRate": 44100 }],
+            "nextId": 10, "createdAt": "", "modifiedAt": ""
+        });
+        json.to_string()
+    }
+
+    fn run_job(request: &str) -> Result<serde_json::Value, String> {
+        let wav = std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../media/tests/fixtures/tone-44k1-mono.wav"
+        ))
+        .unwrap();
+        unsafe {
+            let mut job = core::ptr::null_mut();
+            let (p, pl) = owned(tone_project().as_bytes());
+            let (r, rl) = owned(request.as_bytes());
+            let missing = take(ai_job_new(p, pl, r, rl, &mut job))?;
+            assert_eq!(missing[0]["file"], "audio/1-tone.wav");
+            assert!(!job.is_null());
+            let (d, dl) = owned(&wav);
+            let missing = take(ai_job_add_source(job, 1, d, dl))?;
+            assert_eq!(missing, serde_json::json!([]));
+            let result = take(ai_job_run(job));
+            assert!(take(ai_job_run(job)).unwrap_err().contains("already run"));
+            ai_job_free(job);
+            result
+        }
+    }
+
+    #[test]
+    fn analyzes_a_project_through_the_abi() {
+        let r = run_job(r#"{"kind":"analyze","range":null}"#).unwrap();
+        assert_eq!(r["kind"], "analysis");
+        let lufs = r["analysis"]["integratedLufs"].as_f64().unwrap();
+        assert!(lufs > -40.0 && lufs < 0.0, "{lufs}");
+        assert!((r["analysis"]["duration"].as_f64().unwrap() - 0.5).abs() < 1e-3);
+    }
+
+    #[test]
+    fn suggests_a_master_through_the_abi() {
+        let request = serde_json::json!({ "kind": "master", "template": {
+            "formatVersion": 1, "id": "t", "name": "T",
+            "master": { "integratedLufs": -14.0, "truePeakDb": -1.0, "tonal": [],
+                "eqStrength": 0.0, "maxEqDb": 3.0, "compression": 0.0, "color": 0.0,
+                "lowCutHz": null },
+            "mix": null, "tune": null } });
+        let r = run_job(&request.to_string()).unwrap();
+        assert_eq!(r["kind"], "master");
+        assert_eq!(r["suggestion"]["changes"][0]["op"], "setInserts");
+        let after = r["after"]["integratedLufs"].as_f64().unwrap();
+        assert!((after + 14.0).abs() < 1.0, "{after}");
+        // A template without a master section is refused up front.
+        let none = r#"{"kind":"master","template":{"formatVersion":1,"id":"t","name":"T","master":null,"mix":null,"tune":{"correction":1,"drift":1,"vibrato":1,"scale":"chromatic","quantize":null}}}"#;
+        assert!(run_job(none).unwrap_err().contains("no master section"));
     }
 }

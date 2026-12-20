@@ -18,6 +18,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ai"
+version = "0.3.0"
+dependencies = [
+ "engine-core",
+ "project",
+ "render",
+ "serde",
+ "serde_json",
+ "ts-rs",
+ "tune",
+]
+
+[[package]]
 name = "alloc-no-stdlib"
 version = "2.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1233,6 +1246,7 @@ dependencies = [
 name = "freedaw-desktop"
 version = "0.3.0"
 dependencies = [
+ "ai",
  "assert_no_alloc",
  "engine-core",
  "engine-native",
@@ -3150,6 +3164,15 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+
+[[package]]
+name = "render"
+version = "0.3.0"
+dependencies = [
+ "engine-core",
+ "project",
+ "tune",
+]
 
 [[package]]
 name = "reqwest"
@@ -5599,6 +5622,7 @@ checksum = "f17a85883d4e6d00e8a97c586de764dabcc06133f7f1d55dce5cdc070ad7fe59"
 name = "worker-wasm"
 version = "0.3.0"
 dependencies = [
+ "ai",
  "engine-core",
  "media",
  "project",

@@ -1,0 +1,17 @@
+[package]
+name = "render"
+description = "Offline project render: a FreeDAW project and its decoded sources to audio, through engine-core. Used by the AI assistant's analysis and (later) export."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+engine-core = { path = "../engine-core" }
+project = { path = "../project" }
+tune = { path = "../tune" }
+
+[lints]
+workspace = true

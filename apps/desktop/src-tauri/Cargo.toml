@@ -14,6 +14,7 @@ asio = ["engine-native/asio"]
 jack = ["engine-native/jack"]
 
 [dependencies]
+ai = { path = "../../../crates/ai" }
 assert_no_alloc = "1.1.2"
 engine-core = { path = "../../../crates/engine-core", features = ["serde"] }
 engine-native = { path = "../../../crates/engine-native" }
