@@ -161,7 +161,20 @@ function TuneBody({ clip, analysis, onClose }: BodyProps) {
       for (const n of ns) if (selected.has(n.id)) n.shift = Math.round(target(n) + semitones) - n.center;
     });
 
-  // Keys while the pointer is over the editor: arrows move notes, ⌘A selects all, Esc clears.
+  /** Auto-corrects these notes with the panel's settings, as one undo step. */
+  const correct = (ids: ReadonlySet<number>) =>
+    edit("Tune: auto-correct", (ns) =>
+      correctPitch(
+        ns.filter((n) => ids.has(n.id)),
+        keySig,
+        center,
+        drift,
+        vibrato,
+      ),
+    );
+
+  // Keys while the pointer is over the editor: arrows move notes, ⌘A selects all, Esc clears,
+  // C auto-corrects the selection (or every note).
   const hover = useRef(false);
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   const onKey = (e: KeyboardEvent) => {
@@ -173,6 +186,8 @@ function TuneBody({ clip, analysis, onClose }: BodyProps) {
       setSelected(new Set(notes.map((n) => n.id)));
     } else if (e.key === "Escape") {
       setSelected(new Set());
+    } else if (!mod && !e.altKey && e.key.toLowerCase() === "c") {
+      correct(targets());
     } else return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -236,6 +251,7 @@ function TuneBody({ clip, analysis, onClose }: BodyProps) {
                 splitNote(analysis, ns, i, t, nextId);
               })
             }
+            onCorrect={(id) => correct(selected.has(id) ? selected : new Set([id]))}
           />
         )}
       </div>
@@ -290,21 +306,7 @@ function TuneBody({ clip, analysis, onClose }: BodyProps) {
         <Slider label={t("tune.pitchCenter")} value={center} onChange={setCenter} />
         <Slider label={t("tune.pitchDrift")} value={drift} onChange={setDrift} />
         <Slider label={t("tune.vibrato")} value={vibrato} onChange={setVibrato} />
-        <button
-          className="primary"
-          onClick={() =>
-            edit("Tune: auto-correct", (ns) => {
-              const ids = targets();
-              correctPitch(
-                ns.filter((n) => ids.has(n.id)),
-                keySig,
-                center,
-                drift,
-                vibrato,
-              );
-            })
-          }
-        >
+        <button className="primary" onClick={() => correct(targets())} title={t("tune.correctTitle")}>
           {t("tune.correct")}
         </button>
 

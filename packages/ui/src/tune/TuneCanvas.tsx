@@ -35,6 +35,8 @@ export interface TuneCanvasProps {
   /** Drag gestures: `start`, then `move` with the latest notes, then `end` (or `cancel`). */
   onDrag: (phase: "start" | "move" | "end" | "cancel", update?: (notes: Note[]) => void) => void;
   onSplit: (noteId: number, t: number) => void;
+  /** Double-click on a note: auto-correct it (or the selection, if it is in it). */
+  onCorrect: (noteId: number) => void;
 }
 
 type Drag =
@@ -417,7 +419,9 @@ export function TuneCanvas(p: TuneCanvasProps) {
       onDoubleClick={(e) => {
         const { x, y } = local(e);
         const h = hit(x, y);
-        if (h) p.onSplit(h.note.id, xt(x));
+        if (!h) return;
+        if (e.altKey) p.onSplit(h.note.id, xt(x));
+        else p.onCorrect(h.note.id);
       }}
     />
   );
