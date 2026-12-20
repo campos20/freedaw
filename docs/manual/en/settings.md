@@ -10,7 +10,7 @@ Click ⚙ in the toolbar.
 language when FreeDAW supports it, and English otherwise. The change applies immediately.
 
 FreeDAW is available in English and Brazilian Portuguese. To add your language, see
-[Translating FreeDAW](../../../packages/ui/src/i18n/README.md).
+[Translating FreeDAW](https://github.com/campos20/freedaw/blob/main/packages/ui/src/i18n/README.md).
 
 ## Devices
 

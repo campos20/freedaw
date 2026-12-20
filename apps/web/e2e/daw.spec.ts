@@ -387,7 +387,7 @@ test("about shows the version, the repository and the update status", async ({ p
   );
   await expect(about.getByRole("link", { name: "User manual" })).toHaveAttribute(
     "href",
-    "https://github.com/campos20/freedaw/blob/main/docs/manual/en/README.md",
+    "https://campos20.github.io/freedaw/manual/",
   );
   await expect(about.getByRole("link", { name: "Sponsor FreeDAW" })).toHaveAttribute(
     "href",

@@ -45,3 +45,6 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# VitePress (user manual)
+docs/manual/.vitepress/cache/

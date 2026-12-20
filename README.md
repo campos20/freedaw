@@ -25,7 +25,8 @@ recording (M3, pending hardware checks), the arrange view and projects.
 
 ## Using it
 
-The [user manual](docs/manual/en/README.md) covers every feature step by step, with screenshots.
+The [user manual](https://campos20.github.io/freedaw/manual/) covers every feature step by step,
+with screenshots (sources in [docs/manual](docs/manual/en/README.md)).
 In short:
 
 - **Import audio:** drop files on the timeline (onto a track, or below the tracks for new ones) or
@@ -100,6 +101,8 @@ pnpm install
 | `pnpm lint`               | ESLint + Prettier check                                                            |
 | `pnpm typecheck`          | `tsc` in every package                                                             |
 | `pnpm gen:schema`         | Regenerates `packages/schema/src/generated` from the Rust protocol types           |
+| `pnpm manual:dev`         | Previews the online user manual (VitePress) at `localhost:5174/manual/`            |
+| `pnpm manual:build`       | Builds the online user manual in `docs/manual/.vitepress/dist`                     |
 | `pnpm manual:screenshots` | Regenerates the user manual's screenshots from the real app (`docs/manual/images`) |
 | `pnpm i18n:status`        | How complete each UI translation is (`pnpm i18n:status pt-BR` lists gaps)          |
 | `pnpm build:web`          | Production web build in `apps/web/dist`                                            |
@@ -146,8 +149,8 @@ The Vite dev and preview servers already send them. The status panel shows
 ### GitHub Pages
 
 `.github/workflows/pages.yml` deploys the web edition on every push to `main` (or manually from the
-Actions tab) to `https://<owner>.github.io/<repo>/`. One-time setup: **Settings → Pages → Source:
-GitHub Actions**.
+Actions tab) to `https://<owner>.github.io/<repo>/`, with the user manual at `/<repo>/manual/`. One-time
+setup: **Settings → Pages → Source: GitHub Actions**.
 
 GitHub Pages can't send custom headers. Instead, `apps/web/public/coi-sw.js` is a service worker
 that adds them: on the first visit the page installs it and reloads once. Build with

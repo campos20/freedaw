@@ -21,7 +21,9 @@
     "test": "pnpm build:wasm && vitest run",
     "e2e": "pnpm build:wasm && pnpm --filter @freedaw/web e2e",
     "manual:screenshots": "pnpm build:wasm && pnpm --filter @freedaw/web manual:screenshots",
-    "e2e:pages": "pnpm build:wasm && pnpm --filter @freedaw/web e2e:pages"
+    "e2e:pages": "pnpm build:wasm && pnpm --filter @freedaw/web e2e:pages",
+    "manual:dev": "vitepress dev docs/manual --port 5174",
+    "manual:build": "vitepress build docs/manual"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -32,6 +34,7 @@
     "prettier": "^3.9.10",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
+    "vitepress": "^1.6.4",
     "vitest": "^5.0.5"
   }
 }

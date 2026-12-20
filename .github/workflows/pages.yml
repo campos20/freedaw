@@ -53,6 +53,12 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
 
+      # The user manual (VitePress, docs/manual) is served at /<repo>/manual/.
+      - name: Build user manual
+        run: pnpm manual:build --outDir apps/web/dist/manual
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+
       # docs/ (privacy policy, terms of use) is served next to the app, at
       # /<repo>/privacy-policy.html and /<repo>/terms-of-use.html; the app links to those URLs.
       # Fail rather than silently replace a file of the web build with the same name.
@@ -60,6 +66,8 @@ jobs:
         run: |
           for file in docs/*; do
             name="$(basename "$file")"
+            # Built into the site by the previous step.
+            [ "$name" = manual ] && continue
             if [ -e "apps/web/dist/$name" ]; then
               echo "::error::docs/$name collides with a file in the web build"
               exit 1
