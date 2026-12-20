@@ -6,7 +6,7 @@ O FreeDAW tem duas edições, com os mesmos recursos e o mesmo formato de projet
 
 |                        | Edição web                                                            | Edição desktop                                                                  |
 | ---------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Instalação             | Nenhuma: abra o [aplicativo web](https://campos20.github.io/freedaw/) | Baixe na [página de versões](https://github.com/campos20/freedaw/releases)      |
+| Instalação             | Nenhuma: abra o [aplicativo web](https://campos20.github.io/freedaw/) | Baixe: veja [Instalar o FreeDAW](install.md)                                    |
 | Funciona em            | Navegadores baseados em Chromium (Chrome, Edge, Brave…)               | Windows, macOS, Linux                                                           |
 | Interfaces de áudio    | Até dois canais de entrada; o navegador adiciona alguma latência      | Todos os canais, drivers de baixa latência (ASIO, WASAPI, CoreAudio, ALSA/JACK) |
 | Onde ficam os projetos | Dentro do navegador, neste computador                                 | Na pasta de dados do aplicativo                                                 |

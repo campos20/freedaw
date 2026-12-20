@@ -9,18 +9,19 @@ vozes e outros instrumentos que tocam uma nota por vez.
 ## Conteúdo
 
 1. [Primeiros passos](getting-started.md): web ou desktop, seu primeiro projeto em cinco minutos
-2. [A interface](interface.md): um tour pela janela principal
-3. [Projetos](projects.md): salvar, abrir, fazer backup e compartilhar
-4. [Importar e editar áudio](editing.md): clipes, corte, fades, divisão
-5. [Gravação](recording.md): entradas, armar faixas, contagem, punch e calibração de latência
-6. [Tune](tune.md): corrigir afinação e tempo nota por nota
-7. [Mixer](mixer.md): níveis, pan, buses, envios e efeitos
-8. [Referência de efeitos](effects.md): todos os efeitos embutidos e seus controles
-9. [Automação](automation.md): mudar níveis e ajustes de efeitos ao longo do tempo
-10. [Configurações](settings.md): idioma e dispositivos de áudio
-11. [Atalhos de teclado](shortcuts.md)
-12. [Solução de problemas](troubleshooting.md)
-13. [Glossário](glossary.md)
+2. [Instalar o FreeDAW](install.md): a edição desktop no macOS, Windows e Linux
+3. [A interface](interface.md): um tour pela janela principal
+4. [Projetos](projects.md): salvar, abrir, fazer backup e compartilhar
+5. [Importar e editar áudio](editing.md): clipes, corte, fades, divisão
+6. [Gravação](recording.md): entradas, armar faixas, contagem, punch e calibração de latência
+7. [Tune](tune.md): corrigir afinação e tempo nota por nota
+8. [Mixer](mixer.md): níveis, pan, buses, envios e efeitos
+9. [Referência de efeitos](effects.md): todos os efeitos embutidos e seus controles
+10. [Automação](automation.md): mudar níveis e ajustes de efeitos ao longo do tempo
+11. [Configurações](settings.md): idioma e dispositivos de áudio
+12. [Atalhos de teclado](shortcuts.md)
+13. [Solução de problemas](troubleshooting.md)
+14. [Glossário](glossary.md)
 
 ## Convenções
 
