@@ -28,6 +28,10 @@ xattr -cr /Applications/FreeDAW.app
 Depois abra o FreeDAW de novo. Se ainda estiver bloqueado, vá em **Ajustes do Sistema →
 Privacidade e Segurança**, role a tela para baixo e clique em **Abrir Mesmo Assim**.
 
+Na primeira vez que o FreeDAW abrir sua entrada de áudio, o macOS pergunta se o FreeDAW pode usar o microfone:
+clique em **Permitir**. Se você clicou em **Não Permitir**, ative o FreeDAW em **Ajustes do Sistema
+→ Privacidade e Segurança → Microfone**.
+
 ## Windows
 
 Requer Windows 10 ou 11 de 64 bits.

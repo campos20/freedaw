@@ -23,7 +23,8 @@
     "manual:screenshots": "pnpm build:wasm && pnpm --filter @freedaw/web manual:screenshots",
     "e2e:pages": "pnpm build:wasm && pnpm --filter @freedaw/web e2e:pages",
     "manual:dev": "vitepress dev docs/manual --port 5174",
-    "manual:build": "vitepress build docs/manual"
+    "manual:build": "vitepress build docs/manual",
+    "set-version": "node scripts/set-version.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

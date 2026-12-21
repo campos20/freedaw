@@ -1,0 +1,2 @@
+/* The microphone permission prompt. */
+"NSMicrophoneUsageDescription" = "FreeDAW records from your microphone or audio interface.";

@@ -1,0 +1,2 @@
+/* O pedido de permissão do microfone. */
+"NSMicrophoneUsageDescription" = "O FreeDAW grava do seu microfone ou da sua interface de áudio.";

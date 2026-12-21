@@ -65,21 +65,22 @@ approval before coding. Before calling a milestone done, make sure its acceptanc
 
 ## Commands
 
-| Command                   | Purpose                                                            |
-| ------------------------- | ------------------------------------------------------------------ |
-| `pnpm install`            | Install JS dependencies                                            |
-| `pnpm dev:web`            | Build `engine.wasm` and start the web edition (localhost:5173)     |
-| `pnpm dev:desktop`        | Run the desktop edition (Tauri dev)                                |
-| `cargo test --workspace`  | Rust tests                                                         |
-| `pnpm test`               | Build `engine.wasm` and run Vitest                                 |
-| `pnpm e2e`                | Playwright against the production web build (`E2E_DEV=1` for dev)  |
-| `pnpm e2e:pages`          | Playwright as deployed on GitHub Pages (sub-path, no COOP/COEP)    |
-| `pnpm lint`               | ESLint + Prettier check                                            |
-| `pnpm typecheck`          | `tsc` in every package                                             |
-| `pnpm gen:schema`         | Regenerate TS types from Rust                                      |
-| `pnpm manual:dev`         | Preview the online user manual (VitePress, localhost:5174/manual/) |
-| `pnpm manual:screenshots` | Regenerate the user manual's screenshots                           |
-| `pnpm i18n:status`        | Translation coverage per locale                                    |
+| Command                   | Purpose                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm install`            | Install JS dependencies                                                          |
+| `pnpm dev:web`            | Build `engine.wasm` and start the web edition (localhost:5173)                   |
+| `pnpm dev:desktop`        | Run the desktop edition (Tauri dev)                                              |
+| `cargo test --workspace`  | Rust tests                                                                       |
+| `pnpm test`               | Build `engine.wasm` and run Vitest                                               |
+| `pnpm e2e`                | Playwright against the production web build (`E2E_DEV=1` for dev)                |
+| `pnpm e2e:pages`          | Playwright as deployed on GitHub Pages (sub-path, no COOP/COEP)                  |
+| `pnpm lint`               | ESLint + Prettier check                                                          |
+| `pnpm typecheck`          | `tsc` in every package                                                           |
+| `pnpm gen:schema`         | Regenerate TS types from Rust                                                    |
+| `pnpm manual:dev`         | Preview the online user manual (VitePress, localhost:5174/manual/)               |
+| `pnpm manual:screenshots` | Regenerate the user manual's screenshots                                         |
+| `pnpm i18n:status`        | Translation coverage per locale                                                  |
+| `pnpm set-version patch`  | Bump the version everywhere (`minor`, `major` or an exact one like `1.2.0-rc.1`) |
 
 Before handing work back, run `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace`, `pnpm lint`, `pnpm typecheck` and `pnpm test`.
