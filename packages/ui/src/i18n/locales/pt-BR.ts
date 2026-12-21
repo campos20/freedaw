@@ -157,7 +157,7 @@ export const ptBR = {
     deviceDefault: "Padrão do dispositivo",
     samples: "{count} amostras ({ms} ms)",
     browserNote:
-      "Os navegadores expõem no máximo dois canais de entrada de uma interface e adicionam latência própria. Para gravação multicanal ou drivers de baixa latência (ASIO), use o aplicativo para desktop.",
+      "Os navegadores expõem no máximo dois canais de entrada de uma interface e adicionam latência própria. Para gravação multicanal ou menor latência, use o aplicativo para desktop.",
     apply: "Aplicar",
     applied: "Aplicado.",
     latency: "Compensação de latência",

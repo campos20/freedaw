@@ -166,7 +166,7 @@ export const en = {
     deviceDefault: "Device default",
     samples: "{count} samples ({ms} ms)",
     browserNote:
-      "Browsers expose at most two input channels of an interface and add their own latency. For multichannel recording or low-latency drivers (ASIO), use the desktop app.",
+      "Browsers expose at most two input channels of an interface and add their own latency. For multichannel recording or lower latency, use the desktop app.",
     apply: "Apply",
     applied: "Applied.",
     latency: "Latency compensation",

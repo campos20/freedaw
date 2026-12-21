@@ -4,12 +4,12 @@
 
 FreeDAW comes in two editions with the same features and the same project format.
 
-|                     | Web edition                                                      | Desktop edition                                                        |
-| ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Install             | Nothing: open [the web app](https://campos20.github.io/freedaw/) | Download it: see [Installing FreeDAW](install.md)                      |
-| Runs on             | Chromium-based browsers (Chrome, Edge, Brave…)                   | Windows, macOS, Linux                                                  |
-| Audio interfaces    | Up to two input channels; the browser adds some latency          | All channels, low-latency drivers (ASIO, WASAPI, CoreAudio, ALSA/JACK) |
-| Where projects live | Inside the browser, on this computer                             | In the app's data folder                                               |
+|                     | Web edition                                                      | Desktop edition                                                                    |
+| ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Install             | Nothing: open [the web app](https://campos20.github.io/freedaw/) | Download it: see [Installing FreeDAW](install.md)                                  |
+| Runs on             | Chromium-based browsers (Chrome, Edge, Brave…)                   | Windows, macOS, Linux                                                              |
+| Audio interfaces    | Up to two input channels; the browser adds some latency          | All channels, lower latency (WASAPI on Windows, CoreAudio on macOS, ALSA on Linux) |
+| Where projects live | Inside the browser, on this computer                             | In the app's data folder                                                           |
 
 Start with the web edition to try FreeDAW. Choose the desktop edition for serious recording with
 a multichannel interface or when you need the lowest latency.

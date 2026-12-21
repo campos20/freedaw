@@ -19,14 +19,14 @@ Escolha os dispositivos e clique em **Aplicar**.
 
 | Ajuste                 | O que faz                                                                                                                                                            |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Driver**             | Só no desktop: o sistema de áudio (por exemplo ASIO ou WASAPI no Windows, CoreAudio no macOS, ALSA ou JACK no Linux).                                                |
+| **Driver**             | Só no desktop: o sistema de áudio: WASAPI no Windows, CoreAudio no macOS, ALSA no Linux.                                                                             |
 | **Saída**              | Onde você ouve o FreeDAW.                                                                                                                                            |
 | **Entrada**            | O microfone ou a interface de onde gravar. **Nenhuma** desliga a gravação.                                                                                           |
 | **Taxa de amostragem** | Só no desktop: qualidade do áudio em amostras por segundo. 44,1 ou 48 kHz servem para a maioria dos trabalhos.                                                       |
 | **Tamanho do buffer**  | Só no desktop: quanto áudio é processado de cada vez. Menor responde mais rápido (menos latência), mas exige mais do computador; aumente se ouvir estalos ou falhas. |
 
 Na edição web, o navegador decide a taxa de amostragem e o tamanho do buffer, e pode usar no máximo
-dois canais de entrada de uma interface. Para gravação multicanal ou drivers de baixa latência, use
+dois canais de entrada de uma interface. Para gravação multicanal ou menor latência, use
 a edição desktop.
 
 As configurações ficam guardadas. A edição desktop reabre seus dispositivos ao iniciar; a edição

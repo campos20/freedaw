@@ -18,14 +18,14 @@ Choose the devices, then click **Apply**.
 
 | Setting         | What it does                                                                                                                                                              |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Driver**      | Desktop only: the audio system (for example ASIO or WASAPI on Windows, CoreAudio on macOS, ALSA or JACK on Linux).                                                        |
+| **Driver**      | Desktop only: the audio system: WASAPI on Windows, CoreAudio on macOS, ALSA on Linux.                                                                                     |
 | **Output**      | Where you hear FreeDAW.                                                                                                                                                   |
 | **Input**       | The microphone or interface to record from. **None** turns recording off.                                                                                                 |
 | **Sample rate** | Desktop only: audio quality in samples per second. 44.1 or 48 kHz is fine for most work.                                                                                  |
 | **Buffer size** | Desktop only: how much audio is processed at a time. Smaller is more responsive (less latency) but needs more from the computer; raise it if you hear clicks or dropouts. |
 
 In the web edition, the browser decides the sample rate and buffer size, and it can use at most two
-input channels of an interface. For multichannel recording or low-latency drivers, use the desktop
+input channels of an interface. For multichannel recording or lower latency, use the desktop
 edition.
 
 Settings are remembered. The desktop edition reopens your devices when it starts; the web edition

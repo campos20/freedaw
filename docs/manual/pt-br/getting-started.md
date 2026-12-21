@@ -4,12 +4,12 @@
 
 O FreeDAW tem duas edições, com os mesmos recursos e o mesmo formato de projeto.
 
-|                        | Edição web                                                            | Edição desktop                                                                  |
-| ---------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Instalação             | Nenhuma: abra o [aplicativo web](https://campos20.github.io/freedaw/) | Baixe: veja [Instalar o FreeDAW](install.md)                                    |
-| Funciona em            | Navegadores baseados em Chromium (Chrome, Edge, Brave…)               | Windows, macOS, Linux                                                           |
-| Interfaces de áudio    | Até dois canais de entrada; o navegador adiciona alguma latência      | Todos os canais, drivers de baixa latência (ASIO, WASAPI, CoreAudio, ALSA/JACK) |
-| Onde ficam os projetos | Dentro do navegador, neste computador                                 | Na pasta de dados do aplicativo                                                 |
+|                        | Edição web                                                            | Edição desktop                                                                         |
+| ---------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Instalação             | Nenhuma: abra o [aplicativo web](https://campos20.github.io/freedaw/) | Baixe: veja [Instalar o FreeDAW](install.md)                                           |
+| Funciona em            | Navegadores baseados em Chromium (Chrome, Edge, Brave…)               | Windows, macOS, Linux                                                                  |
+| Interfaces de áudio    | Até dois canais de entrada; o navegador adiciona alguma latência      | Todos os canais, menor latência (WASAPI no Windows, CoreAudio no macOS, ALSA no Linux) |
+| Onde ficam os projetos | Dentro do navegador, neste computador                                 | Na pasta de dados do aplicativo                                                        |
 
 Comece pela edição web para experimentar o FreeDAW. Escolha a edição desktop para gravar a sério
 com uma interface multicanal ou quando precisar da menor latência possível.
