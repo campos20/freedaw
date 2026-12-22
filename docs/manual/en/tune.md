@@ -33,7 +33,9 @@ song's tempo.
 | Move by a semitone     | ↑ / ↓. With Shift: an octave.                                                     |
 | Move in time           | Drag a note sideways.                                                             |
 | Make longer or shorter | Drag a note's left or right edge.                                                 |
-| Split a note in two    | Double-click where you want to cut.                                               |
+| Correct a note         | Double-click it. With a selection, double-clicking one of its notes corrects all. |
+| Correct the selection  | C. With nothing selected, every note is corrected.                                |
+| Split a note in two    | Alt + double-click where you want to cut.                                         |
 
 **Navigating:** the mouse wheel scrolls, ⌘/Ctrl + wheel zooms in time, Alt + wheel zooms in pitch.
 Click the ruler to move the playhead. **Zoom** fits the selection (or all notes) in view, and
@@ -49,7 +51,8 @@ Click the ruler to move the playhead. **Zoom** fits the selection (or all notes)
 
 ### Auto-correct
 
-Corrects the selected notes, or all notes when none is selected, when you click **Correct pitch**:
+Corrects the selected notes, or all notes when none is selected, when you click **Correct pitch** or
+press C. Double-clicking a note corrects just that note with the same settings:
 
 - **Pitch center:** how far each note moves toward the nearest note of the scale. 100% lands
   exactly on it; 50% goes halfway, for a more natural result.

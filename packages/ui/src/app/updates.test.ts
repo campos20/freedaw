@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkForUpdate, isNewer } from "./updates";
+import { checkForUpdate, isNewer, manualUrl } from "./updates";
 
 describe("isNewer", () => {
   it("compares each part numerically", () => {
@@ -45,5 +45,13 @@ describe("checkForUpdate", () => {
   it("rejects on other errors such as rate limiting", async () => {
     answer({ message: "rate limited" }, 403);
     await expect(checkForUpdate("0.1.0")).rejects.toThrow("403");
+  });
+});
+
+describe("manualUrl", () => {
+  it("opens the manual in the UI language, or in English when it has none", () => {
+    expect(manualUrl("en")).toBe("https://campos20.github.io/freedaw/manual/");
+    expect(manualUrl("pt-BR")).toBe("https://campos20.github.io/freedaw/manual/pt-br/");
+    expect(manualUrl("fr")).toBe("https://campos20.github.io/freedaw/manual/");
   });
 });

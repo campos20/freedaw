@@ -239,6 +239,8 @@ interface SavedNote {
   id: number;
   center: number;
   shift: number;
+  ns: number;
+  ne: number;
 }
 
 const savedNotes = async (page: Page): Promise<SavedNote[]> =>
@@ -273,6 +275,46 @@ test("edits pitch in Tune, plays the result, undoes and survives a reload", asyn
   await expect
     .poll(async () => (await savedNotes(page)).map((n) => Math.round(n.center + n.shift)))
     .toEqual([58, 61, 65]);
+
+  // Where a note sits on the canvas, from the view Tune fits when it opens (TuneEditor's fitView:
+  // the 2.4 s clip, sung pitches 57 to 64).
+  const notePoint = (n: SavedNote) => {
+    const w = box.width - 46;
+    const h = box.height - 22;
+    const pps = (w * 0.96) / 2.4;
+    const ppst = Math.max(5, Math.min(40, h / 13));
+    const top = 60.5 + h / ppst / 2;
+    return {
+      x: box.x + 46 + ((n.ns + n.ne) / 2 + 0.048) * pps,
+      y: box.y + 22 + (top - (n.center + n.shift)) * ppst,
+    };
+  };
+  const pitches = async () => (await savedNotes(page)).map((n) => Math.round(n.center + n.shift));
+
+  // Double-clicking a note of the selection auto-corrects the selection back onto the scale.
+  notes = await savedNotes(page);
+  let p = notePoint(notes[0]!);
+  await page.mouse.dblclick(p.x, p.y);
+  await expect.poll(pitches).toEqual([57, 60, 64]);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(pitches).toEqual([58, 61, 65]);
+
+  // C with nothing selected corrects every note; one undo brings the edit back.
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("c");
+  await expect.poll(pitches).toEqual([57, 60, 64]);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(pitches).toEqual([58, 61, 65]);
+
+  // Alt + double-click splits the note instead.
+  p = notePoint(notes[1]!);
+  await page.keyboard.down("Alt");
+  await page.mouse.dblclick(p.x, p.y);
+  await page.keyboard.up("Alt");
+  await expect.poll(async () => (await savedNotes(page)).length).toBe(4);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(async () => (await savedNotes(page)).length).toBe(3);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 
   // The tuned result plays (rendered regions are in the engine), and so does the A/B original.
   await expect(page.getByTestId("busy")).toHaveCount(0);
@@ -345,7 +387,7 @@ test("about shows the version, the repository and the update status", async ({ p
   );
   await expect(about.getByRole("link", { name: "User manual" })).toHaveAttribute(
     "href",
-    "https://github.com/campos20/freedaw/blob/main/docs/manual/en/README.md",
+    "https://campos20.github.io/freedaw/manual/",
   );
   await expect(about.getByRole("link", { name: "Sponsor FreeDAW" })).toHaveAttribute(
     "href",

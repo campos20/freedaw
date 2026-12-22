@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { useT } from "../i18n";
+import { getLocale, useT } from "../i18n";
 import { useSession } from "../state/hooks";
 import {
   checkForUpdate,
-  MANUAL_URL,
+  manualUrl,
   PRIVACY_URL,
   RELEASES_URL,
   REPO_URL,
@@ -81,7 +81,7 @@ export function About({ version, onClose }: { version: string; onClose: () => vo
         </div>
         <div className="field-row">
           <span>{t("about.help")}</span>
-          <a href={MANUAL_URL} target="_blank" rel="noreferrer">
+          <a href={manualUrl(getLocale())} target="_blank" rel="noreferrer">
             {t("about.manual")}
           </a>
         </div>

@@ -4,7 +4,14 @@ const SITE_URL = "https://campos20.github.io/freedaw";
 export const PRIVACY_URL = `${SITE_URL}/privacy-policy.html`;
 export const TERMS_URL = `${SITE_URL}/terms-of-use.html`;
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
-export const MANUAL_URL = `${REPO_URL}/blob/main/docs/manual/en/README.md`;
+export const MANUAL_URL = `${SITE_URL}/manual/`;
+/** UI locales with their own manual (docs/manual/<locale>), and its path under /manual/. */
+const MANUAL_PATHS: Record<string, string> = { "pt-BR": "pt-br/" };
+
+/** The online manual in the UI's language, or in English when it has none. */
+export function manualUrl(locale: string): string {
+  return MANUAL_URL + (MANUAL_PATHS[locale] ?? "");
+}
 const LATEST_RELEASE_API = "https://api.github.com/repos/campos20/freedaw/releases/latest";
 
 export type UpdateStatus =

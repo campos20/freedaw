@@ -3,8 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Generates the user manual's screenshots (docs/manual/images/<locale>/) from the real app:
 //   pnpm manual:screenshots
-// Not part of `pnpm e2e`. Add a locale to LOCALES once its manual pages exist.
-const LOCALES = ["en"];
+// Not part of `pnpm e2e`. Add a locale to LOCALES once its manual pages exist (docs/manual/README.md).
+const LOCALES = ["en", "pt-BR"];
 const PORT = 4173;
 const FAKE_MIC = fileURLToPath(new URL("./e2e/fixtures/mic.wav", import.meta.url));
 

@@ -2,7 +2,7 @@
 // editions read theirs, and tauri.conf.json points at the desktop one), the Cargo workspace
 // version, and Cargo.lock.
 //
-//   node scripts/set-version.mjs patch|minor|major|<x.y.z[-pre]>
+//   pnpm set-version patch|minor|major|<x.y.z[-pre]>   (or: node scripts/set-version.mjs …)
 //
 // Prints the new version. The release workflow (.github/workflows/release.yml) runs this.
 import { execFileSync } from "node:child_process";
@@ -65,7 +65,7 @@ export function nextVersion(current, bump) {
 function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const bump = process.argv[2];
-  if (!bump) throw new Error("Usage: node scripts/set-version.mjs patch|minor|major|<x.y.z[-pre]>");
+  if (!bump) throw new Error("Usage: pnpm set-version patch|minor|major|<x.y.z[-pre]>");
 
   const desktop = join(root, "apps/desktop/package.json");
   const current = JSON.parse(readFileSync(desktop, "utf8")).version;

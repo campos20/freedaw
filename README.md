@@ -25,7 +25,8 @@ recording (M3, pending hardware checks), the arrange view and projects.
 
 ## Using it
 
-The [user manual](docs/manual/en/README.md) covers every feature step by step, with screenshots.
+The [user manual](https://campos20.github.io/freedaw/manual/) covers every feature step by step,
+with screenshots (sources in [docs/manual](docs/manual/en/README.md)).
 In short:
 
 - **Import audio:** drop files on the timeline (onto a track, or below the tracks for new ones) or
@@ -89,21 +90,24 @@ pnpm install
 
 ## Commands
 
-| Command                   | What it does                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm dev:web`            | Builds `engine.wasm`, then starts the web edition at http://localhost:5173         |
-| `pnpm dev:desktop`        | Runs the desktop edition (Tauri dev, hot reload)                                   |
-| `cargo test --workspace`  | Rust tests (engine-core includes an `assert_no_alloc` test of the audio path)      |
-| `pnpm test`               | Builds `engine.wasm`, runs Vitest (including tests against the real module)        |
-| `pnpm e2e`                | Playwright (Chromium) against the production web build                             |
-| `pnpm e2e:pages`          | Same, served as on GitHub Pages (sub-path, no COOP/COEP headers)                   |
-| `pnpm lint`               | ESLint + Prettier check                                                            |
-| `pnpm typecheck`          | `tsc` in every package                                                             |
-| `pnpm gen:schema`         | Regenerates `packages/schema/src/generated` from the Rust protocol types           |
-| `pnpm manual:screenshots` | Regenerates the user manual's screenshots from the real app (`docs/manual/images`) |
-| `pnpm i18n:status`        | How complete each UI translation is (`pnpm i18n:status pt-BR` lists gaps)          |
-| `pnpm build:web`          | Production web build in `apps/web/dist`                                            |
-| `pnpm build:desktop`      | Desktop installers via `tauri build`                                               |
+| Command                   | What it does                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev:web`            | Builds `engine.wasm`, then starts the web edition at http://localhost:5173            |
+| `pnpm dev:desktop`        | Runs the desktop edition (Tauri dev, hot reload)                                      |
+| `cargo test --workspace`  | Rust tests (engine-core includes an `assert_no_alloc` test of the audio path)         |
+| `pnpm test`               | Builds `engine.wasm`, runs Vitest (including tests against the real module)           |
+| `pnpm e2e`                | Playwright (Chromium) against the production web build                                |
+| `pnpm e2e:pages`          | Same, served as on GitHub Pages (sub-path, no COOP/COEP headers)                      |
+| `pnpm lint`               | ESLint + Prettier check                                                               |
+| `pnpm typecheck`          | `tsc` in every package                                                                |
+| `pnpm gen:schema`         | Regenerates `packages/schema/src/generated` from the Rust protocol types              |
+| `pnpm manual:dev`         | Previews the online user manual (VitePress) at `localhost:5174/manual/`               |
+| `pnpm manual:build`       | Builds the online user manual in `docs/manual/.vitepress/dist`                        |
+| `pnpm manual:screenshots` | Regenerates the user manual's screenshots from the real app (`docs/manual/images`)    |
+| `pnpm i18n:status`        | How complete each UI translation is (`pnpm i18n:status pt-BR` lists gaps)             |
+| `pnpm set-version patch`  | Sets the version everywhere: `patch`, `minor`, `major` or an exact one (`1.2.0-rc.1`) |
+| `pnpm build:web`          | Production web build in `apps/web/dist`                                               |
+| `pnpm build:desktop`      | Desktop installers via `tauri build`                                                  |
 
 Optional desktop audio hosts are Cargo features of `engine-native`, forwarded by the desktop app:
 
@@ -146,8 +150,8 @@ The Vite dev and preview servers already send them. The status panel shows
 ### GitHub Pages
 
 `.github/workflows/pages.yml` deploys the web edition on every push to `main` (or manually from the
-Actions tab) to `https://<owner>.github.io/<repo>/`. One-time setup: **Settings → Pages → Source:
-GitHub Actions**.
+Actions tab) to `https://<owner>.github.io/<repo>/`, with the user manual at `/<repo>/manual/`. One-time
+setup: **Settings → Pages → Source: GitHub Actions**.
 
 GitHub Pages can't send custom headers. Instead, `apps/web/public/coi-sw.js` is a service worker
 that adds them: on the first visit the page installs it and reloads once. Build with
@@ -169,7 +173,8 @@ The release stays a draft by default so you can check the installers and edit th
 publishing; untick **draft** to publish it right away, with generated notes. The About dialog's
 update check only sees published releases. Installers are not signed yet (planned for M8).
 
-To set the version locally instead: `node scripts/set-version.mjs minor`.
+To set the version locally instead: `pnpm set-version minor` (or `patch`, `major`, or an exact
+version such as `1.2.0-rc.1`).
 
 ## Sponsor
 

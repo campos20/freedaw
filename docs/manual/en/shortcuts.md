@@ -41,15 +41,19 @@ Windows and Linux.
 
 ## Tune editor
 
-These work while the mouse pointer is over the editor.
+These work while the mouse pointer is over the editor, where they take over from the global
+shortcuts (C corrects notes instead of switching the metronome).
 
-| Key                  | Action                                       |
-| -------------------- | -------------------------------------------- |
-| ↑ / ↓                | Move the selected notes a semitone up / down |
-| Shift + ↑ / ↓        | Move them an octave                          |
-| ⌘/Ctrl + A           | Select all notes                             |
-| Escape               | Clear the selection                          |
-| Alt while dragging   | Free pitch (no semitone snapping)            |
-| Mouse wheel          | Scroll                                       |
-| ⌘/Ctrl + mouse wheel | Zoom in time                                 |
-| Alt + mouse wheel    | Zoom in pitch                                |
+| Key                  | Action                                              |
+| -------------------- | --------------------------------------------------- |
+| ↑ / ↓                | Move the selected notes a semitone up / down        |
+| Shift + ↑ / ↓        | Move them an octave                                 |
+| ⌘/Ctrl + A           | Select all notes                                    |
+| Escape               | Clear the selection                                 |
+| C                    | Auto-correct the selected notes (or all notes)      |
+| Double-click a note  | Auto-correct it (the whole selection if it's in it) |
+| Alt + double-click   | Split the note where you clicked                    |
+| Alt while dragging   | Free pitch (no semitone snapping)                   |
+| Mouse wheel          | Scroll                                              |
+| ⌘/Ctrl + mouse wheel | Zoom in time                                        |
+| Alt + mouse wheel    | Zoom in pitch                                       |

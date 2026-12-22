@@ -34,6 +34,9 @@ You only need to know your language; no audio or Rust knowledge is required.
 5. **Try it.** `pnpm dev:web`, then pick your language in Settings.
 6. Open a pull request. Partial translations are welcome: anything missing shows in English.
 
+The user manual is translated separately: see [docs/manual/README.md](../../../../docs/manual/README.md).
+Unlike the app, a manual language is published only once every page is translated.
+
 ## Message format
 
 | In `en.ts`                                             | Meaning                                                                         |

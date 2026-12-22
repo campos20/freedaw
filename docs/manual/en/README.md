@@ -9,18 +9,19 @@ single-voice instruments.
 ## Contents
 
 1. [Getting started](getting-started.md): web or desktop, your first project in five minutes
-2. [The interface](interface.md): a tour of the main window
-3. [Projects](projects.md): saving, opening, backing up and sharing
-4. [Importing and editing audio](editing.md): clips, trimming, fades, splitting
-5. [Recording](recording.md): inputs, arming, count-in, punch and latency calibration
-6. [Tune](tune.md): correcting pitch and timing note by note
-7. [Mixer](mixer.md): levels, panning, buses, sends and effects
-8. [Effects reference](effects.md): every built-in effect and its controls
-9. [Automation](automation.md): changing levels and effect settings over time
-10. [Settings](settings.md): language and audio devices
-11. [Keyboard shortcuts](shortcuts.md)
-12. [Troubleshooting](troubleshooting.md)
-13. [Glossary](glossary.md)
+2. [Installing FreeDAW](install.md): the desktop edition on macOS, Windows and Linux
+3. [The interface](interface.md): a tour of the main window
+4. [Projects](projects.md): saving, opening, backing up and sharing
+5. [Importing and editing audio](editing.md): clips, trimming, fades, splitting
+6. [Recording](recording.md): inputs, arming, count-in, punch and latency calibration
+7. [Tune](tune.md): correcting pitch and timing note by note
+8. [Mixer](mixer.md): levels, panning, buses, sends and effects
+9. [Effects reference](effects.md): every built-in effect and its controls
+10. [Automation](automation.md): changing levels and effect settings over time
+11. [Settings](settings.md): language and audio devices
+12. [Keyboard shortcuts](shortcuts.md)
+13. [Troubleshooting](troubleshooting.md)
+14. [Glossary](glossary.md)
 
 ## Conventions
 
