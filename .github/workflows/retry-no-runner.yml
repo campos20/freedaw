@@ -1,0 +1,79 @@
+name: Retry jobs that got no runner
+
+# GitHub sometimes can't find a free runner (most often macOS) and cancels the job with "The job
+# was not acquired by Runner of type hosted even after multiple attempts". The run then fails
+# with nothing wrong in it. For a Release, starting a new run isn't possible either, because its
+# tag already exists.
+#
+# When a Release or CI run fails, this re-runs its failed jobs (Actions → "Re-run failed jobs")
+# and waits for them, as long as every failed job was cancelled for lack of a runner. A real
+# failure (a build error, a run cancelled by hand) is left alone. It gives up after MAX_ATTEMPTS
+# attempts of the run in total; after that, re-run the failed jobs by hand.
+
+on:
+  workflow_run:
+    workflows: [Release, CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+env:
+  MAX_ATTEMPTS: 5
+
+# One retry loop per run.
+concurrency:
+  group: release-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    name: Retry jobs that got no runner
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    # Each attempt waits for the re-run jobs (a macOS installer takes about 30 minutes, plus queueing).
+    timeout-minutes: 300
+    steps:
+      - name: Re-run failed jobs that got no runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          # Prints "retry" when every failed job was cancelled for lack of a runner, "ok" when
+          # nothing failed, and "stop" otherwise.
+          verdict() {
+            local failed id conclusion messages
+            failed="$(gh run view "$RUN_ID" --json jobs \
+              --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled")
+                    | "\(.databaseId) \(.conclusion)"')"
+            if [ -z "$failed" ]; then echo ok; return; fi
+            while read -r id conclusion; do
+              if [ "$conclusion" != cancelled ]; then echo stop; return; fi
+              messages="$(gh api "repos/$GH_REPO/check-runs/$id/annotations" --jq '.[].message')"
+              if ! grep -q "not acquired by Runner" <<<"$messages"; then echo stop; return; fi
+            done <<<"$failed"
+            echo retry
+          }
+
+          while true; do
+            attempt="$(gh run view "$RUN_ID" --json attempt --jq .attempt)"
+            result="$(verdict)"
+            echo "${{ github.event.workflow_run.name }} run $RUN_ID, attempt $attempt: $result"
+            case "$result" in
+              ok) exit 0 ;;
+              stop)
+                echo "::error::The run failed for a reason other than a missing runner; not retrying."
+                exit 1 ;;
+            esac
+            if [ "$attempt" -ge "$MAX_ATTEMPTS" ]; then
+              echo "::error::Still no runner after $attempt attempts. Re-run the failed jobs by hand later."
+              exit 1
+            fi
+            gh run rerun "$RUN_ID" --failed
+            # Wait for the new attempt to start, then for it to finish.
+            until [ "$(gh run view "$RUN_ID" --json attempt --jq .attempt)" -gt "$attempt" ]; do sleep 10; done
+            gh run watch "$RUN_ID" --interval 60 > /dev/null || true
+          done
