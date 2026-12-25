@@ -1,0 +1,53 @@
+name: Release fixed-name downloads
+
+# The installers' names include the version. Copies with fixed names (FreeDAW-mac.dmg…) let the
+# manual link to releases/latest/download/<name>, which always serves the latest published
+# release. Called by release.yml and release-installer.yml; it can also be run by hand.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. v0.4.0)
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  fixed-names:
+    name: Fixed-name downloads
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attach copies with fixed names
+        run: |
+          mkdir installers fixed
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir installers \
+            --pattern '*.dmg' --pattern '*-setup.exe' --pattern '*.msi' \
+            --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm'
+          # The fixed-name copies from an earlier run match these patterns too; skip them.
+          rm -f installers/FreeDAW-mac.* installers/FreeDAW-windows.* installers/FreeDAW-linux.*
+          copy() {
+            files=(installers/$1)
+            if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
+              echo "::error::Expected exactly one installer matching $1"
+              exit 1
+            fi
+            cp "${files[0]}" "fixed/$2"
+          }
+          copy '*.dmg' FreeDAW-mac.dmg
+          copy '*-setup.exe' FreeDAW-windows.exe
+          copy '*.msi' FreeDAW-windows.msi
+          copy '*.AppImage' FreeDAW-linux.AppImage
+          copy '*.deb' FreeDAW-linux.deb
+          copy '*.rpm' FreeDAW-linux.rpm
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber fixed/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}

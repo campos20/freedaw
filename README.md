@@ -173,6 +173,16 @@ The release stays a draft by default so you can check the installers and edit th
 publishing; untick **draft** to publish it right away, with generated notes. The About dialog's
 update check only sees published releases. Installers are not signed yet (planned for M8).
 
+If a job fails, don't start a new Release (its tag already exists): open the run and click
+**Re-run failed jobs**. Jobs that GitHub cancels because no runner was free ("The job was not
+acquired by Runner…", most often macOS) are re-run automatically by
+`.github/workflows/retry-no-runner.yml`, for CI runs too, up to five attempts in all.
+
+If a platform still can't be built (re-runs keep the workflow as it was when the run started),
+run **Actions → Release installer** with the tag and the platform: it builds that platform's
+installers for the existing release and refreshes the fixed-name downloads. Then publish the
+release by hand.
+
 To set the version locally instead: `pnpm set-version minor` (or `patch`, `major`, or an exact
 version such as `1.2.0-rc.1`).
 
