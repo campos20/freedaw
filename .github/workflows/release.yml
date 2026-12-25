@@ -95,8 +95,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Intel, because GitHub's Apple Silicon runners were often unavailable. The universal
+          # target still builds one app for both Apple Silicon and Intel Macs.
           - name: macOS
-            os: macos-latest
+            os: macos-15-intel
             args: --target universal-apple-darwin
           - name: Windows
             os: windows-latest
