@@ -171,7 +171,8 @@ Choose `patch`, `minor` or `major`, or type an exact version (`1.0.0`, `1.0.0-rc
 
 The release stays a draft by default so you can check the installers and edit the notes before
 publishing; untick **draft** to publish it right away, with generated notes. The About dialog's
-update check only sees published releases. Installers are not signed yet (planned for M8).
+update check only sees published releases. Installers are not signed yet (planned for M8), but
+each one gets a build provenance attestation: `gh attestation verify <file> --repo campos20/freedaw`.
 
 If a job fails, don't start a new Release (its tag already exists): open the run and click
 **Re-run failed jobs**. Jobs that GitHub cancels because no runner was free ("The job was not

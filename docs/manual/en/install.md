@@ -76,6 +76,20 @@ and FreeDAW's aren't yet. Its source code is public on
 [GitHub](https://github.com/campos20/freedaw), and every installer is built from it by GitHub's
 servers.
 
+## Verifying a download
+
+Each installer comes with a signed record (an _attestation_) of the GitHub build that made it,
+from which version of the source code. To check that a file you downloaded is that installer,
+unchanged, install the [GitHub CLI](https://cli.github.com/) and run, in the folder you downloaded
+it to:
+
+```sh
+gh attestation verify FreeDAW-mac.dmg --repo campos20/freedaw
+```
+
+Use the name of the file you downloaded. **Verification succeeded** means the file is exactly what
+GitHub built. Installers from versions up to 0.4.0 have no attestation.
+
 ## Updating
 
 Click ⓘ in the toolbar to see your version. When a new one is out, click **Download** and install

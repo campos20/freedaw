@@ -77,6 +77,19 @@ Microsoft, e os do FreeDAW ainda não têm. O código-fonte é público no
 [GitHub](https://github.com/campos20/freedaw), e todos os instaladores são gerados a partir dele
 pelos servidores do GitHub.
 
+## Verificar um download
+
+Cada instalador vem com um registro assinado (uma _atestação_) do build no GitHub que o gerou, e
+de qual versão do código-fonte. Para conferir se um arquivo que você baixou é esse instalador, sem
+alterações, instale o [GitHub CLI](https://cli.github.com/) e rode, na pasta onde o baixou:
+
+```sh
+gh attestation verify FreeDAW-mac.dmg --repo campos20/freedaw
+```
+
+Use o nome do arquivo que você baixou. **Verification succeeded** significa que o arquivo é
+exatamente o que o GitHub gerou. Os instaladores das versões até a 0.4.0 não têm atestação.
+
 ## Atualizar
 
 Clique em ⓘ na barra de ferramentas para ver sua versão. Quando sair uma nova, clique em

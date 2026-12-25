@@ -24,6 +24,10 @@ on:
 
 permissions:
   contents: write
+  # Build provenance attestations (actions/attest).
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -75,6 +79,18 @@ jobs:
         run: pnpm tauri build $ARGS
         env:
           ARGS: ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }}
+
+      # Signed build provenance, as in release.yml.
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            target/**/release/bundle/dmg/*.dmg
+            target/**/release/bundle/nsis/*-setup.exe
+            target/**/release/bundle/msi/*.msi
+            target/**/release/bundle/appimage/*.AppImage
+            target/**/release/bundle/deb/*.deb
+            target/**/release/bundle/rpm/*.rpm
 
       - name: Attach to the release
         shell: bash
