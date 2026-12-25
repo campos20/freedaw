@@ -5,12 +5,15 @@ name: Release
 #      v<version>;
 #   2. builds the desktop installers on macOS (universal .dmg/.app), Windows (.msi, .exe) and
 #      Linux (.deb, .rpm, .AppImage) and attaches them to a GitHub release;
-#   3. attaches copies under fixed names (FreeDAW-mac.dmg…), so the manual's download links
-#      (releases/latest/download/<name>) always get the latest release;
+#   3. attaches copies under fixed names (FreeDAW-mac.dmg…, release-fixed-names.yml), so the
+#      manual's download links (releases/latest/download/<name>) always get the latest release;
 #   4. redeploys the web edition so it shows the new version.
 #
 # Pushes made with GITHUB_TOKEN don't trigger other workflows, so CI and Pages don't run on their
 # own for the version commit; this workflow calls the Pages deployment itself.
+#
+# If a job fails, re-run the failed jobs (never a new Release: the tag exists already). If a
+# platform still can't be built, release-installer.yml builds it for the existing release.
 #
 # Installers are unsigned for now (signing is planned for M8): macOS and Windows warn before
 # opening them.
@@ -155,39 +158,14 @@ jobs:
           releaseDraft: true
           prerelease: ${{ contains(needs.version.outputs.version, '-') }}
 
-  # The installers' names include the version. Copies with fixed names let the manual link to
-  # releases/latest/download/<name>, which always serves the latest published release.
+  # Copies with fixed names (FreeDAW-mac.dmg…) for the manual's download links.
   stable-names:
-    name: Fixed-name downloads
     needs: [version, installers]
-    runs-on: ubuntu-latest
     permissions:
       contents: write
-    steps:
-      - name: Attach copies with fixed names
-        run: |
-          mkdir installers fixed
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir installers \
-            --pattern '*.dmg' --pattern '*-setup.exe' --pattern '*.msi' \
-            --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm'
-          copy() {
-            files=(installers/$1)
-            if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
-              echo "::error::Expected exactly one installer matching $1"
-              exit 1
-            fi
-            cp "${files[0]}" "fixed/$2"
-          }
-          copy '*.dmg' FreeDAW-mac.dmg
-          copy '*-setup.exe' FreeDAW-windows.exe
-          copy '*.msi' FreeDAW-windows.msi
-          copy '*.AppImage' FreeDAW-linux.AppImage
-          copy '*.deb' FreeDAW-linux.deb
-          copy '*.rpm' FreeDAW-linux.rpm
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber fixed/*
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.version.outputs.tag }}
+    uses: ./.github/workflows/release-fixed-names.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
 
   publish:
     name: Publish release
