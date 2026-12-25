@@ -15,6 +15,8 @@ name: Release
 # If a job fails, re-run the failed jobs (never a new Release: the tag exists already). If a
 # platform still can't be built, release-installer.yml builds it for the existing release.
 #
+# Every installer gets a build provenance attestation (gh attestation verify).
+#
 # Installers are unsigned for now (signing is planned for M8): macOS and Windows warn before
 # opening them.
 
@@ -94,6 +96,10 @@ jobs:
     needs: version
     permissions:
       contents: write
+      # Build provenance attestations (actions/attest).
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     strategy:
       fail-fast: false
       matrix:
@@ -157,6 +163,20 @@ jobs:
             them. See [Installing FreeDAW](https://campos20.github.io/freedaw/manual/install.html).
           releaseDraft: true
           prerelease: ${{ contains(needs.version.outputs.version, '-') }}
+
+      # Signed build provenance: proves each installer was built here, from this commit.
+      # Anyone can check a download with `gh attestation verify <file> --repo campos20/freedaw`.
+      # The fixed-name copies are covered too: attestations go by checksum.
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            target/**/release/bundle/dmg/*.dmg
+            target/**/release/bundle/nsis/*-setup.exe
+            target/**/release/bundle/msi/*.msi
+            target/**/release/bundle/appimage/*.AppImage
+            target/**/release/bundle/deb/*.deb
+            target/**/release/bundle/rpm/*.rpm
 
   # Copies with fixed names (FreeDAW-mac.dmg…) for the manual's download links.
   stable-names:
